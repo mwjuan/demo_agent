@@ -1,49 +1,55 @@
 {
-  "hash": "3f387182",
+  "hash": "df043c64",
   "configHash": "dffa9bd7",
-  "lockfileHash": "a7b02a7a",
-  "browserHash": "42e1a930",
+  "lockfileHash": "5672bc2e",
+  "browserHash": "da181a6e",
   "optimized": {
+    "marked": {
+      "src": "../../node_modules/marked/lib/marked.esm.js",
+      "file": "marked.js",
+      "fileHash": "0cfd6aa7",
+      "needsInterop": false
+    },
     "react-dom": {
       "src": "../../node_modules/react-dom/index.js",
       "file": "react-dom.js",
-      "fileHash": "4dcef2b2",
+      "fileHash": "aa831ee9",
       "needsInterop": true
     },
     "react-dom/client": {
       "src": "../../node_modules/react-dom/client.js",
       "file": "react-dom_client.js",
-      "fileHash": "6bb6d19e",
+      "fileHash": "9a5a7b35",
       "needsInterop": true
     },
     "react": {
       "src": "../../node_modules/react/index.js",
       "file": "react.js",
-      "fileHash": "b5564bdb",
+      "fileHash": "4caf9e54",
       "needsInterop": true
     },
     "react/compiler-runtime": {
       "src": "../../node_modules/react/compiler-runtime.js",
       "file": "react_compiler-runtime.js",
-      "fileHash": "cbe09e12",
+      "fileHash": "2b7f1359",
       "needsInterop": true
     },
     "react/jsx-dev-runtime": {
       "src": "../../node_modules/react/jsx-dev-runtime.js",
       "file": "react_jsx-dev-runtime.js",
-      "fileHash": "b8695800",
+      "fileHash": "20449671",
       "needsInterop": true
     },
     "react/jsx-runtime": {
       "src": "../../node_modules/react/jsx-runtime.js",
       "file": "react_jsx-runtime.js",
-      "fileHash": "b294f4bb",
+      "fileHash": "fad811f3",
       "needsInterop": true
     },
     "zod": {
       "src": "../../node_modules/zod/index.js",
       "file": "zod.js",
-      "fileHash": "f51486b3",
+      "fileHash": "073f5395",
       "needsInterop": false
     }
   },

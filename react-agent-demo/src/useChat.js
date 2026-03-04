@@ -62,7 +62,7 @@ export function useChat(options = {}) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const messagesRef = useRef(messages);
+  const messagesRef = useRef(messages); // 使用 ref 同步最新的 messages 状态
 
   messagesRef.current = messages;
 
@@ -73,6 +73,9 @@ export function useChat(options = {}) {
   const requestAssistant = useCallback(
     async (nextMessages) => {
       setIsLoading(true);
+      const assistantMessageId = createId(); // 为流式消息创建唯一ID
+      let accumulatedContent = ''; // 用于累积流式内容
+
       try {
         const response = await fetch(api, {
           method: 'POST',
@@ -86,19 +89,55 @@ export function useChat(options = {}) {
 
         const contentType = response.headers.get('content-type') || '';
 
-        let assistantMessage = null;
-        if (contentType.includes('application/json')) {
-          const data = await response.json();
-          assistantMessage = extractAssistantMessage(data);
-        } else {
-          const text = await response.text();
-          assistantMessage = extractAssistantMessage(text);
-        }
+        if (response.body && response.body.getReader) {
+          // --- 修改开始：处理流式响应 ---
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder(); // 创建解码器
+          
+          // 初始化一个临时的消息对象用于显示流式内容
+          setMessages(currentMessages => [
+            ...currentMessages,
+            { id: assistantMessageId, role: 'assistant', content: '' }
+          ]);
 
-        if (assistantMessage) {
-          setMessages((current) => [...current, assistantMessage]);
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true }); // 解码数据块
+            accumulatedContent += chunk; // 累积内容
+
+            // 每次接收到新内容时，更新对应ID的消息
+            setMessages(currentMessages => 
+              currentMessages.map(msg => 
+                msg.id === assistantMessageId 
+                  ? { ...msg, content: msg.content + chunk } // 直接追加新内容到现有内容
+                  : msg
+              )
+            );
+          }
+          // --- 修改结束 ---
+
+        } else {
+          // 处理非流式响应 (JSON 或纯文本)
+          let assistantMessage = null;
+          if (contentType.includes('application/json')) {
+            const data = await response.json();
+            assistantMessage = extractAssistantMessage(data);
+          } else {
+            const text = await response.text();
+            assistantMessage = extractAssistantMessage(text);
+          }
+
+          if (assistantMessage) {
+            setMessages((current) => [...current, assistantMessage]);
+          }
         }
       } catch (error) {
+        // 发生错误时，移除临时的流式消息占位符
+        setMessages(currentMessages => 
+          currentMessages.filter(msg => msg.id !== assistantMessageId)
+        );
         onError?.(error);
       } finally {
         setIsLoading(false);
